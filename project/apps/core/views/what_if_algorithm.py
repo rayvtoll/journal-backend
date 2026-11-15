@@ -195,18 +195,18 @@ class PositionWhatIfAlgorithmView(FormView):
         rsi_lower: int = form.cleaned_data["rsi_lower"]
         rsi_upper: int = form.cleaned_data["rsi_upper"]
         rsi_sell_percentage: float = form.cleaned_data["rsi_sell_percentage"]
-        use_only_2r_trades: bool = form.cleaned_data["use_only_2r_trades"]
+        smooth_out_setups: bool = form.cleaned_data["smooth_out_setups"]
 
         object_list: list[Position] = []
         for position in positions:
             sl__to_entry_finished = False
             try:
                 try:
-                    algorithm_input: pd.DataFrame = pd.read_csv(
+                    algorithm_hour_input: pd.DataFrame = pd.read_csv(
                         f"data/algorithm_input-{position.symbol}-{position.liquidation_datetime.date()}-{position.strategy_type}-lvl2.csv"
                     )
                 except:
-                    algorithm_input: pd.DataFrame = pd.read_csv(
+                    algorithm_hour_input: pd.DataFrame = pd.read_csv(
                         f"data/algorithm_input-{position.symbol}-{position.liquidation_datetime.date() - timezone.timedelta(days=position.liquidation_datetime.weekday())}-{position.strategy_type}-lvl2.csv"
                     )
             except:
@@ -228,19 +228,19 @@ class PositionWhatIfAlgorithmView(FormView):
                 ]
                 file_names.sort()
                 last_file_name = file_names[-1]
-                algorithm_input: pd.DataFrame = pd.read_csv(f"data/{last_file_name}")
+                algorithm_hour_input: pd.DataFrame = pd.read_csv(
+                    f"data/{last_file_name}"
+                )
             hour = position.liquidation_datetime.hour
             trade_lvl2: bool = False
             tp: float = 0.0
             sl: float = 0.0
             performance_lvl2: float = 0.0
-            performance_lvl1: float = 0.0
-            for row in algorithm_input.itertuples():
+            for row in algorithm_hour_input.itertuples():
                 if row.hour == hour:
-                    tp, sl, performance_lvl1, performance_lvl2, trade_lvl2 = (
+                    tp, sl, performance_lvl2, trade_lvl2 = (
                         row.tp,
                         row.sl,
-                        row.performance_lvl1,
                         row.performance_lvl2,
                         row.trade_lvl2,
                     )
@@ -248,9 +248,9 @@ class PositionWhatIfAlgorithmView(FormView):
             if not trade_lvl2:
                 continue
 
-            if use_only_2r_trades:
-                sl = sl * 1.5
-                tp = sl * 2
+            if smooth_out_setups:
+                sl = sl * 1.1
+                tp = tp * 0.9
 
             position.what_if_returns = 0
             position.start = position.start.replace(second=0, microsecond=0)
@@ -287,7 +287,7 @@ class PositionWhatIfAlgorithmView(FormView):
                 )
                 amount = position.amount
                 fees_for_opening = (
-                    position.amount * position.entry_price * BLOFIN_LIMIT_ORDER_FEE
+                    position.amount * position.entry_price * BLOFIN_MARKET_ORDER_FEE
                 )
                 capital.update_capital(position.start, -1 * fees_for_opening)
                 position.what_if_returns -= fees_for_opening
@@ -386,6 +386,7 @@ class PositionWhatIfAlgorithmView(FormView):
                             object_list,
                         )
                         last_long_candle_datetime = candle.datetime
+                        position.end = candle.datetime
                         break
 
                     # SL to entry
@@ -480,6 +481,7 @@ class PositionWhatIfAlgorithmView(FormView):
                             object_list,
                         )
                         last_long_candle_datetime = candle.datetime
+                        position.end = candle.datetime
                         break
 
                 if position.side == "SHORT":
@@ -518,6 +520,7 @@ class PositionWhatIfAlgorithmView(FormView):
                                 object_list,
                             )
                             last_short_candle_datetime = candle.datetime
+                            position.end = candle.datetime
                             break
 
                     # SL
@@ -552,6 +555,7 @@ class PositionWhatIfAlgorithmView(FormView):
                             object_list,
                         )
                         last_short_candle_datetime = candle.datetime
+                        position.end = candle.datetime
                         break
 
                     # SL to entry
@@ -646,6 +650,7 @@ class PositionWhatIfAlgorithmView(FormView):
                             object_list,
                         )
                         last_short_candle_datetime = candle.datetime
+                        position.end = candle.datetime
                         break
 
                 rsi_candles.append(candle)

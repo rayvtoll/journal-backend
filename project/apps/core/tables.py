@@ -21,6 +21,7 @@ class PositionTable(tables.Table):
             "id",
             # "time_frame", # TODO: add time_frame field when more strategies are implemented
             "start",
+            "end",
             "side",
             "returns",
             "liquidation_amount",

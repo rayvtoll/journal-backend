@@ -232,8 +232,8 @@ class WhatIfRSIForm(forms.Form):
 
 
 class WhatIfAlgorithmForm(WhatIfForm):
-    use_only_2r_trades = forms.BooleanField(
-        label="Use Only 2R Trades", required=False, initial=True
+    smooth_out_setups = forms.BooleanField(
+        label="Smooth Out Setups", required=False, initial=True
     )
     live_confirmation_candles = None
     liquidation_hours = None
