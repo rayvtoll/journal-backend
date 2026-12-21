@@ -1,20 +1,10 @@
-ccxt
-discord
-Django
-django-cors-headers
-django-filter
-django-import-export
-django-tables2
-djangorestframework
-djangorestframework-api-key
-drf-spectacular
-matplotlib
+# Direct unpinned core production dependencies (use for easy upgrades)
+duckdb
 numpy
-pandas
-pillow
-python-decouple
-pytz
-PyYAML
-requests
-seaborn
-tablib
+polars
+ccxt
+httpx
+typer
+pydantic-settings
+rich
+-e .

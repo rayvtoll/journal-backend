@@ -1,0 +1,5 @@
+# Direct unpinned UI & test dependencies (use for easy upgrades)
+-r dev-requirements.txt
+streamlit
+plotly
+pytest

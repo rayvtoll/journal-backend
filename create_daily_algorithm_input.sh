@@ -1,7 +1,13 @@
-#sh!
+#!/bin/sh
+set -eu
 
-python manage.py get_ohlcv --from-days-ago 7
-python manage.py get_liquidations --from-days-ago 7
-python manage.py create_positions --from-days-ago 7
-python manage.py create_algorithm_input
-python manage.py create_lvl2_algorithm_input
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+cd "$SCRIPT_DIR"
+
+if [ -x "$SCRIPT_DIR/.venv/bin/trading-lab" ]; then
+    BIN="$SCRIPT_DIR/.venv/bin/trading-lab"
+else
+    BIN="trading-lab"
+fi
+
+exec "$BIN" weekly --symbol BTC --days 7 "$@"

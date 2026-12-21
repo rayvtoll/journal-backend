@@ -1,0 +1,34 @@
+# Binance public liquidation shadow logger (zero API key, separate SQLite WAL DB).
+#
+# Install on Linux (system service):
+#   sudo cp deploy/trading-lab-shadow.service /etc/systemd/system/
+#   # Edit User, WorkingDirectory, and ExecStart paths to match your laptop
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now trading-lab-shadow
+#   journalctl -u trading-lab-shadow -f
+#
+# Or as a user service (no sudo):
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/trading-lab-shadow.service ~/.config/systemd/user/
+#   # Remove the User= line for a user service
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now trading-lab-shadow
+#   loginctl enable-linger "$USER"
+
+[Unit]
+Description=Trading Lab Binance Liquidation Shadow Logger
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=YOUR_LINUX_USER
+WorkingDirectory=/path/to/auto_journaling2
+ExecStart=/path/to/auto_journaling2/.venv/bin/trading-lab shadow-log --symbols BTC,ETH
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
