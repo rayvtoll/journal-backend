@@ -2,6 +2,7 @@
 duckdb
 numpy
 polars
+pyarrow
 ccxt
 httpx
 typer
